@@ -16,8 +16,12 @@
 #define ESP_ARDUINO_VERSION_MAJOR 2
 #endif
 
-const char* WIFI_SSID = "Tai's iphone";   // cung mang voi laptop chay morse_ai.py
-const char* WIFI_PASS = "tdt261005";
+#if __has_include("secrets.h")
+#include "secrets.h"     // WIFI_SSID, WIFI_PASS that - file rieng, KHONG push len GitHub
+#else
+#define WIFI_SSID "TEN_WIFI_2.4GHz"   // cung mang voi laptop chay morse_ai.py (hoac tao secrets.h)
+#define WIFI_PASS "MAT_KHAU_WIFI"
+#endif
 #define FLASH_LED 4
 #define FLASH_CH 7          // kenh LEDC rieng (timer 3), camera dung kenh 0 / timer 0
 #define FLASH_MAX 200       // gioi han do sang LED (LED flash rat nong neu bat 100% lau)

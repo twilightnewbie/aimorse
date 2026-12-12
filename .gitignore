@@ -1,0 +1,13 @@
+# Thong tin bi mat - chi de tren may, khong push
+**/secrets.h
+**/secrets_local.py
+.env
+
+# Anh chup tu camera va du lieu chay thu
+**/ai/captures/
+**/nodered/*.csv
+
+# Rac cua IDE / Python
+**/.vs/
+**/__pycache__/
+*.pyc

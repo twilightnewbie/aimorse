@@ -18,8 +18,12 @@ T_AI_STATUS = BASE + "/ai/status"
 
 CMD_TOKEN = os.getenv("CMD_TOKEN", "n01-secret")  # phai trung CMD_TOKEN trong sketch.ino
 
-TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", "9273057366:AAE-Nq80vFqZiHlRu3HFKOllCguPU6w4KKQ").strip()       # dan token tu @BotFather vao "" neu khong dung bien moi truong
-TELEGRAM_CHAT_IDS = os.getenv("TELEGRAM_CHAT_IDS", "6705828040")          # vd "123456789,987654321" (lay bang /myid)
+try:                                   # token that de trong secrets_local.py (KHONG push len GitHub)
+    import secrets_local as _S
+except ImportError:
+    _S = None
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN", getattr(_S, "TELEGRAM_TOKEN", "")).strip()     # token tu @BotFather
+TELEGRAM_CHAT_IDS = os.getenv("TELEGRAM_CHAT_IDS", getattr(_S, "TELEGRAM_CHAT_IDS", ""))   # vd "123456789,987654321" (lay bang /myid)
 ALLOWED_CHAT_IDS = {int(x) for x in TELEGRAM_CHAT_IDS.replace(" ", "").split(",") if x.strip()}
 
 # Su kien ESP32 ma AI tu chup anh gui len

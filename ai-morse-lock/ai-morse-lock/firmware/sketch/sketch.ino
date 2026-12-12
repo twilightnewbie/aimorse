@@ -32,8 +32,13 @@
 #define WIFI_PASS     ""
 #define WIFI_CHANNEL  6
 #else
-#define WIFI_SSID     "Tai's iphone"   // ESP32 khong bat duoc wifi 5GHz
-#define WIFI_PASS     "tdt261005"
+#if __has_include("secrets.h")
+#include "secrets.h"                  // WIFI_SSID, WIFI_PASS that - file rieng, KHONG push len GitHub
+#endif
+#ifndef WIFI_SSID
+#define WIFI_SSID     "TEN_WIFI_2.4GHz"  // ESP32 khong bat duoc wifi 5GHz (hoac tao secrets.h tu secrets.example.h)
+#define WIFI_PASS     "MAT_KHAU_WIFI"
+#endif
 #define WIFI_CHANNEL  0
 #endif
 // --- tuy linh kien that ---

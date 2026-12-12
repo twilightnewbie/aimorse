@@ -104,7 +104,8 @@ Servo nên có nguồn 5 V đủ dòng, tụ 470 µF sát servo và nối chung 
 ### 1. Firmware ESP32
 
 - Arduino IDE, board **ESP32 Dev Module**, cài thư viện: PubSubClient, ArduinoJson, Adafruit SSD1306, Adafruit GFX, ESP32Servo.
-- Mở `firmware/sketch/sketch.ino`, sửa `WIFI_SSID`, `WIFI_PASS` (Wi-Fi 2,4 GHz), chọn `WOKWI 0`.
+- Chép `firmware/sketch/secrets.example.h` thành `secrets.h` cùng thư mục, điền Wi-Fi 2,4 GHz vào đó.
+- Mở `firmware/sketch/sketch.ino`, chọn `WOKWI 0`.
 - Nạp code, nếu báo "Wrong boot mode" thì giữ nút BOOT khi IDE hiện `Connecting...`.
 - Serial Monitor 115200: gõ `help` để xem lệnh (`unlock`, `lock`, `setcode ABC`, `goc 45`, hoặc chuỗi `... --- ...#`).
 
@@ -112,7 +113,7 @@ Mô phỏng: tạo dự án ESP32 trên [Wokwi](https://wokwi.com), chép `sketc
 
 ### 2. ESP32-CAM
 
-Mở `esp32cam_stream/esp32cam_stream.ino`, sửa Wi-Fi, board **AI Thinker ESP32-CAM**, nạp qua đế MB. Serial in IP, ví dụ `172.20.10.3`.
+Chép `esp32cam_stream/secrets.example.h` thành `secrets.h` rồi điền Wi-Fi (cùng mạng với laptop). Mở `esp32cam_stream/esp32cam_stream.ino`, board **AI Thinker ESP32-CAM**, nạp qua đế MB. Serial in IP, ví dụ `172.20.10.3`.
 
 | Đường dẫn | Chức năng |
 |---|---|
@@ -143,7 +144,7 @@ python train_gesture.py
 
 ### 4. Telegram bot
 
-Tạo bot bằng @BotFather, lấy chat id bằng lệnh `/myid`, rồi đặt biến môi trường (không ghi token vào code):
+Tạo bot bằng @BotFather, lấy chat id bằng lệnh `/myid`. Chép `ai/secrets_local.example.py` thành `ai/secrets_local.py` rồi điền token và chat id, hoặc đặt biến môi trường:
 
 ```bat
 set TELEGRAM_TOKEN=<token của bot>
@@ -168,6 +169,18 @@ Sửa node **⚙ CẤU HÌNH** để dán `SHEET_URL` của Apps Script.
 ### 6. Google Sheets
 
 Tạo Google Sheet → Tiện ích mở rộng → Apps Script → dán `google_sheets/Code.gs` → chạy hàm `caiDat()` một lần → Triển khai dạng Web App, quyền truy cập **Bất kỳ ai**. Chi tiết trong `google_sheets/HUONG_DAN.md`.
+
+## Thông tin bí mật
+
+Token Telegram và mật khẩu Wi-Fi không nằm trong mã nguồn. Chúng được đặt trong các file riêng trên máy và đã có trong `.gitignore`, nên không bị đẩy lên GitHub:
+
+| File trên máy | Chép từ | Nội dung |
+|---|---|---|
+| `firmware/sketch/secrets.h` | `secrets.example.h` | Wi-Fi cho ESP32 |
+| `esp32cam_stream/secrets.h` | `secrets.example.h` | Wi-Fi cho ESP32-CAM |
+| `ai/secrets_local.py` | `secrets_local.example.py` | Token Telegram, chat id |
+
+Ảnh camera chụp (`ai/captures/`) và nhật ký CSV của Node-RED cũng không được đẩy lên.
 
 ## MQTT
 
