@@ -1,0 +1,8 @@
+opencv-python>=4.8
+mediapipe==0.10.21
+numpy
+paho-mqtt>=1.6
+requests
+scikit-learn
+joblib
+matplotlib

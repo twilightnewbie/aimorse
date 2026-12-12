@@ -1,0 +1,19 @@
+2026-12-11T18:31:11.345Z,AWAY_ON,telegram:Âzha,,Bật vắng nhà
+2026-12-11T18:31:18.268Z,INTRUDER,ir,,Có người khi vắng nhà
+2026-12-11T18:31:54.243Z,AWAY_ON,telegram:Âzha,,Bật vắng nhà
+2026-12-11T18:31:57.407Z,AWAY_OFF,telegram:Âzha,,Tắt vắng nhà
+2026-12-11T18:41:56.276Z,PRESENCE,ir,,Có người trước cửa
+2026-12-11T18:42:41.026Z,UNLOCK,gesture,,Mở khóa
+2026-12-11T18:42:46.038Z,LOCK,auto,,Đã khóa
+2026-12-11T18:43:35.453Z,AWAY_ON,nodered,,Bật vắng nhà
+2026-12-11T18:43:49.536Z,INTRUDER,ir,,Có người khi vắng nhà
+2026-12-11T18:44:03.519Z,AWAY_ON,telegram:Âzha,,Bật vắng nhà
+2026-12-11T18:44:24.633Z,WRONG_CODE,gesture,1,Nhập sai mã
+2026-12-11T18:44:46.496Z,AWAY_OFF,telegram:Âzha,,Tắt vắng nhà
+2026-12-11T18:45:10.387Z,WRONG_CODE,gesture,2,Nhập sai mã
+2026-12-11T18:45:28.568Z,UNLOCK,gesture,,Mở khóa
+2026-12-11T18:45:33.099Z,LOCK,auto,,Đã khóa
+2026-12-12T05:44:01.845Z,UNLOCK,telegram:Âzha,,Mở khóa
+2026-12-12T05:44:06.833Z,LOCK,auto,,Đã khóa
+2026-12-12T05:45:46.515Z,UNLOCK,telegram:Âzha,,Mở khóa
+2026-12-12T05:45:51.652Z,LOCK,auto,,Đã khóa

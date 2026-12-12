@@ -1,0 +1,1299 @@
+[
+  {
+    "id": "f_morse",
+    "type": "tab",
+    "label": "AI Morse Lock (N01)",
+    "disabled": false,
+    "info": "Dashboard + Google Sheets. Sửa cấu hình ở node ⚙ CẤU HÌNH rồi Deploy. Cần cài node-red-dashboard."
+  },
+  {
+    "id": "brk",
+    "type": "mqtt-broker",
+    "name": "HiveMQ public",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  },
+  {
+    "id": "tab_ui",
+    "type": "ui_tab",
+    "name": "AI Morse Lock",
+    "icon": "lock",
+    "order": 1,
+    "disabled": false,
+    "hidden": false
+  },
+  {
+    "id": "g_st",
+    "type": "ui_group",
+    "name": "Trạng thái khóa",
+    "tab": "tab_ui",
+    "order": 1,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_ctl",
+    "type": "ui_group",
+    "name": "Điều khiển",
+    "tab": "tab_ui",
+    "order": 2,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_cam",
+    "type": "ui_group",
+    "name": "Camera AI – ảnh gần nhất",
+    "tab": "tab_ui",
+    "order": 3,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_stat",
+    "type": "ui_group",
+    "name": "Thống kê hôm nay",
+    "tab": "tab_ui",
+    "order": 4,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_sheet",
+    "type": "ui_group",
+    "name": "Google Sheets",
+    "tab": "tab_ui",
+    "order": 5,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_mo",
+    "type": "ui_group",
+    "name": "Test Morse (giả lập cử chỉ)",
+    "tab": "tab_ui",
+    "order": 6,
+    "disp": true,
+    "width": "6",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "g_log",
+    "type": "ui_group",
+    "name": "Nhật ký sự kiện",
+    "tab": "tab_ui",
+    "order": 7,
+    "disp": true,
+    "width": "18",
+    "collapse": false,
+    "className": ""
+  },
+  {
+    "id": "inj_cfg",
+    "type": "inject",
+    "name": "khi Deploy",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "0.3",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 140,
+    "y": 60,
+    "wires": [
+      [
+        "f_cfg"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_cfg",
+    "type": "function",
+    "name": "⚙ CẤU HÌNH (sửa ở đây)",
+    "func": "// ================= SỬA CẤU HÌNH Ở ĐÂY rồi bấm Deploy =================\nconst cfg = {\n  BASE: 'huitn01/morselock/door01',   // trùng TOPIC_BASE firmware. Đổi thì sửa luôn topic node \"MQTT vào\"\n  CMD_TOKEN: 'n01-secret',            // trùng CMD_TOKEN firmware\n  SHEET_URL: '',                      // dán URL Web App của Apps Script (kết thúc bằng /exec)\n  SHEET_TOKEN: 'n01-sheet-secret',    // trùng TOKEN trong Code.gs\n  SHEET_LINK: '',                     // (tùy chọn) link Google Sheet để mở nhanh từ dashboard\n  STATE_EVERY_S: 60                   // ghi tab TrangThai tối đa 1 lần/60s (có thay đổi thì ghi ngay)\n};\n// =====================================================================\nglobal.set('cfg', cfg);\nglobal.set('desc', {\n  UNLOCK: 'Mở khóa', LOCK: 'Đã khóa', WRONG_CODE: 'Nhập sai mã', LOCKOUT: 'Khóa tạm do sai nhiều lần',\n  LOCKOUT_END: 'Hết khóa tạm', LOCKOUT_RESET: 'Reset khóa tạm', FORCED_OPEN: 'CỬA BỊ MỞ KHI ĐANG KHÓA',\n  DOOR_OPEN: 'Cửa mở', DOOR_CLOSED: 'Cửa đóng', DOOR_LEFT_OPEN: 'Cửa mở quá lâu', PRESENCE: 'Có người trước cửa',\n  INTRUDER: 'Có người khi vắng nhà', CODE_CHANGED: 'Đổi mã', CODE_INVALID: 'Mã mới không hợp lệ',\n  AUTH_FAIL: 'Lệnh sai token', LOCK_DENIED_DOOR_OPEN: 'Không khóa được (cửa đang mở)', AWAY_ON: 'Bật vắng nhà',\n  AWAY_OFF: 'Tắt vắng nhà', ALARM_SILENCED: 'Tắt còi', BOOT: 'ESP32 khởi động', UNKNOWN_CMD: 'Lệnh lạ',\n  SYM_NO_PRESENCE: 'Chặn ký hiệu: không có người trước cửa (IR)'\n});\nnode.status({fill: cfg.SHEET_URL ? 'green' : 'yellow', shape: 'dot',\n             text: cfg.SHEET_URL ? 'Sheets: đã cấu hình' : 'Sheets: chưa dán URL'});\nconst st = flow.get('sheet') || {sent: 0, fail: 0, last: '', err: '', queue: 0};\nst.configured = !!cfg.SHEET_URL; st.link = cfg.SHEET_LINK;\nif (!cfg.SHEET_URL) st.err = 'Chưa dán SHEET_URL trong node ⚙ CẤU HÌNH';\nflow.set('sheet', st);\nreturn {payload: st};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 360,
+    "y": 60,
+    "wires": [
+      [
+        "ui_sheet"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "in_all",
+    "type": "mqtt in",
+    "name": "MQTT vào",
+    "topic": "huitn01/morselock/door01/#",
+    "qos": "1",
+    "datatype": "buffer",
+    "broker": "brk",
+    "nl": true,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 180,
+    "wires": [
+      [
+        "f_router"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_router",
+    "type": "function",
+    "name": "Phân luồng topic",
+    "func": "const base = (global.get('cfg') || {}).BASE || 'huitn01/morselock/door01';\nconst t = msg.topic || '';\nif (!t.startsWith(base + '/')) return null;\nconst sub = t.slice(base.length + 1);\nconst txt = () => Buffer.isBuffer(msg.payload) ? msg.payload.toString('utf8') : String(msg.payload);\nconst js = () => { try { return JSON.parse(txt()); } catch (e) { return null; } };\nif (sub === 'state')  { const p = js(); return p ? [{payload: p}, null, null, null, null] : null; }\nif (sub === 'event')  { const p = js(); return p ? [null, {payload: p}, null, null, null] : null; }\nif (sub === 'status') return [null, null, {payload: txt()}, null, null];\nif (sub === 'ai/status') return [null, null, null, {payload: txt()}, null];\nif (sub.startsWith('snapshot/')) return [null, null, null, null, {topic: sub.slice(9), payload: msg.payload}];\nreturn null;   // cmd, sym, ai/cmd: tin do chính mình gửi",
+    "outputs": 5,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 330,
+    "y": 180,
+    "wires": [
+      [
+        "f_state"
+      ],
+      [
+        "f_event"
+      ],
+      [
+        "f_esp"
+      ],
+      [
+        "f_ai"
+      ],
+      [
+        "f_snap"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_state",
+    "type": "function",
+    "name": "Lưu trạng thái",
+    "func": "flow.set('st', msg.payload);\nflow.set('stTs', Date.now());\nreturn [{topic: 'render'}, msg];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 120,
+    "wires": [
+      [
+        "f_render"
+      ],
+      [
+        "f_state_sheet"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_esp",
+    "type": "function",
+    "name": "Cờ status ESP32",
+    "func": "flow.set('espFlag', msg.payload);\nreturn {topic: 'render'};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 160,
+    "wires": [
+      [
+        "f_render"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_ai",
+    "type": "function",
+    "name": "Trạng thái AI",
+    "func": "flow.set('ai', msg.payload);\nreturn {topic: 'render'};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 200,
+    "wires": [
+      [
+        "f_render"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "inj_tick",
+    "type": "inject",
+    "name": "mỗi 5s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 560,
+    "y": 240,
+    "wires": [
+      [
+        "f_render"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_render",
+    "type": "function",
+    "name": "Hiển thị trạng thái",
+    "func": "const st = flow.get('st') || {};\nconst stTs = flow.get('stTs') || 0;\nconst age = stTs ? Math.round((Date.now() - stTs) / 1000) : null;\nconst espOnline = !!stTs && (Date.now() - stTs) < 25000;      // ESP32 gửi trạng thái mỗi 10s\nconst lockout = Math.max(0, Math.round((st.lockout || 0) - (age || 0)));\nconst out1 = {payload: {st: st, espOnline: espOnline, age: age, lockout: lockout, ai: flow.get('ai') || '?'}};\nlet out2 = null;                                                // đồng bộ công tắc Vắng nhà\nif (st.away !== undefined && st.away !== context.get('away')) { context.set('away', st.away); out2 = {payload: !!st.away}; }\nreturn [out1, out2];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 790,
+    "y": 180,
+    "wires": [
+      [
+        "ui_status"
+      ],
+      [
+        "sw_away"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_status",
+    "type": "ui_template",
+    "group": "g_st",
+    "name": "Thẻ trạng thái",
+    "order": 1,
+    "width": "6",
+    "height": "8",
+    "format": "<div class=\"ml\">\n  <div class=\"badge\" ng-class=\"!msg.payload.espOnline ? 'off' : (msg.payload.lockout > 0 ? 'warn' : (msg.payload.st.lock == 'UNLOCKED' ? 'ok' : 'bad'))\">\n    <i class=\"fa\" ng-class=\"msg.payload.st.lock == 'UNLOCKED' ? 'fa-unlock' : 'fa-lock'\"></i>\n    <span ng-if=\"!msg.payload.espOnline\">MẤT KẾT NỐI</span>\n    <span ng-if=\"msg.payload.espOnline && msg.payload.lockout > 0\">KHÓA TẠM {{msg.payload.lockout}}s</span>\n    <span ng-if=\"msg.payload.espOnline && !(msg.payload.lockout > 0)\">{{msg.payload.st.lock == 'UNLOCKED' ? 'ĐANG MỞ' : 'ĐANG KHÓA'}}</span>\n  </div>\n  <table>\n    <tr><td>Cửa</td><td><b ng-class=\"msg.payload.st.door == 'OPEN' ? 'r' : 'g'\">{{msg.payload.st.door == 'OPEN' ? 'MỞ' : 'ĐÓNG'}}</b></td></tr>\n    <tr><td>Trước cửa</td><td>{{msg.payload.st.presence ? 'Có người' : 'Không có ai'}}</td></tr>\n    <tr><td>Vắng nhà</td><td>{{msg.payload.st.away ? 'BẬT' : 'TẮT'}}</td></tr>\n    <tr><td>Đang nhập</td><td class=\"mono\">{{msg.payload.st.input || '—'}}<span ng-if=\"msg.payload.st.sym\"> [{{msg.payload.st.sym}}]</span></td></tr>\n    <tr><td>Nhập sai</td><td>{{msg.payload.st.fails || 0}} / {{msg.payload.st.maxFails || 3}}</td></tr>\n    <tr><td>Sự kiện cuối</td><td>{{msg.payload.st.last || '—'}}</td></tr>\n    <tr><td>ESP32</td><td><b ng-class=\"msg.payload.espOnline ? 'g' : 'r'\">{{msg.payload.espOnline ? 'online' : 'offline'}}</b>\n        <small ng-if=\"msg.payload.age !== null\"> · cập nhật {{msg.payload.age}}s trước</small></td></tr>\n    <tr><td>AI camera</td><td><b ng-class=\"msg.payload.ai == 'online' ? 'g' : 'r'\">{{msg.payload.ai}}</b></td></tr>\n    <tr><td>Wi-Fi / Uptime</td><td>{{msg.payload.st.rssi}} dBm · {{msg.payload.st.up}} s</td></tr>\n  </table>\n</div>\n<style>\n.ml{width:100%;font-family:Roboto,Arial}\n.ml .badge{font-size:24px;font-weight:700;text-align:center;color:#fff;border-radius:10px;padding:12px;margin-bottom:8px;background:#888}\n.ml .badge.ok{background:#2e7d32}.ml .badge.bad{background:#c62828}.ml .badge.warn{background:#ef6c00}.ml .badge.off{background:#757575}\n.ml table{width:100%;border-collapse:collapse}.ml td{padding:4px 6px;border-bottom:1px solid rgba(128,128,128,.2)}\n.ml td:first-child{opacity:.75;width:40%}.ml .mono{font-family:monospace;font-size:16px}\n.ml .g{color:#2e7d32}.ml .r{color:#c62828}\n</style>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1010,
+    "y": 160,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_event",
+    "type": "function",
+    "name": "Nhật ký + luật cảnh báo",
+    "func": "const e = msg.payload;\nif (!e || !e.type) return null;\nconst DESC = global.get('desc') || {};\nconst pad = n => String(n).padStart(2, '0');\nconst now = new Date();\nconst ts = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());\nconst val = (e.val === undefined || e.val === null) ? '' : e.val;\nconst desc = DESC[e.type] || e.type;\nlet log = flow.get('log') || [];\nlog.unshift({ts: ts, type: e.type, src: e.src || '', val: val, desc: desc});\nlog = log.slice(0, 30); flow.set('log', log);\nconst day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();\nlet stats = flow.get('stats');\nif (!stats || stats.day !== day) stats = {day: day, c: {}};\nstats.c[e.type] = (stats.c[e.type] || 0) + 1; flow.set('stats', stats);\nconst csv = [now.toISOString(), e.type, e.src || '', val, desc].join(',');\nconst ALERT = {LOCKOUT: 1, FORCED_OPEN: 1, DOOR_LEFT_OPEN: 1, INTRUDER: 1, AUTH_FAIL: 1, WRONG_CODE: 1, SYM_NO_PRESENCE: 1};\nconst toast = ALERT[e.type] ? {topic: e.type, payload: desc + (e.src ? ' (' + e.src + ')' : '')} : null;\nconst sheet = {payload: {kind: 'event', type: e.type, src: e.src || '', val: val, desc: desc}};\nreturn [{payload: {log: log, stats: stats.c}}, {payload: csv}, toast, sheet];",
+    "outputs": 4,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 570,
+    "y": 320,
+    "wires": [
+      [
+        "ui_log",
+        "ui_stat"
+      ],
+      [
+        "file_csv"
+      ],
+      [
+        "ui_toast"
+      ],
+      [
+        "f_sheet_send"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_log",
+    "type": "ui_template",
+    "group": "g_log",
+    "name": "Bảng nhật ký",
+    "order": 1,
+    "width": "18",
+    "height": "9",
+    "format": "<div class=\"lg\">\n <table>\n  <tr><th>Thời gian</th><th>Sự kiện</th><th>Mô tả</th><th>Nguồn</th><th>Giá trị</th></tr>\n  <tr ng-repeat=\"r in msg.payload.log\" ng-class=\"{'ok': r.type=='UNLOCK', 'bad': ['WRONG_CODE','FORCED_OPEN','LOCKOUT','INTRUDER','AUTH_FAIL'].indexOf(r.type) >= 0}\">\n   <td>{{r.ts}}</td><td><b>{{r.type}}</b></td><td>{{r.desc}}</td><td>{{r.src}}</td><td>{{r.val}}</td></tr>\n  <tr ng-if=\"!msg.payload.log.length\"><td colspan=\"5\" style=\"opacity:.6\">Chưa có sự kiện</td></tr>\n </table>\n</div>\n<style>\n.lg{width:100%;font-family:Roboto,Arial}.lg table{width:100%;border-collapse:collapse}\n.lg th{text-align:left;padding:4px 6px;border-bottom:2px solid #005baa}\n.lg td{padding:3px 6px;border-bottom:1px solid rgba(128,128,128,.2)}\n.lg tr.ok td{color:#2e7d32}.lg tr.bad td{color:#c62828}\n</style>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 820,
+    "y": 300,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_stat",
+    "type": "ui_template",
+    "group": "g_stat",
+    "name": "Số đếm",
+    "order": 1,
+    "width": "6",
+    "height": "2",
+    "format": "<div class=\"st\">\n <span class=\"c ok\">Mở khóa <b>{{msg.payload.stats.UNLOCK || 0}}</b></span>\n <span class=\"c bad\">Sai mã <b>{{msg.payload.stats.WRONG_CODE || 0}}</b></span>\n <span class=\"c warn\">Khóa tạm <b>{{msg.payload.stats.LOCKOUT || 0}}</b></span>\n <span class=\"c bad\">Cạy cửa <b>{{msg.payload.stats.FORCED_OPEN || 0}}</b></span>\n <span class=\"c warn\">Người lạ <b>{{msg.payload.stats.INTRUDER || 0}}</b></span>\n <span class=\"c\">Có người <b>{{msg.payload.stats.PRESENCE || 0}}</b></span>\n</div>\n<style>.st{width:100%}.st .c{display:inline-block;margin:3px;padding:4px 10px;border-radius:14px;color:#fff;background:#005baa;font-size:14px}\n.st .c.ok{background:#2e7d32}.st .c.bad{background:#c62828}.st .c.warn{background:#ef6c00}</style>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 820,
+    "y": 340,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "file_csv",
+    "type": "file",
+    "name": "Sao lưu CSV (máy chạy Node-RED)",
+    "filename": "C:/Users/Tai/Downloads/ai-morse-lock/ai-morse-lock/nodered/morselock_events.csv",
+    "filenameType": "str",
+    "appendNewline": true,
+    "createDir": true,
+    "overwriteFile": "false",
+    "encoding": "utf8",
+    "x": 860,
+    "y": 380,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_toast",
+    "type": "ui_toast",
+    "position": "top right",
+    "displayTime": "5",
+    "highlight": "",
+    "sendall": true,
+    "outputs": 0,
+    "ok": "OK",
+    "cancel": "",
+    "raw": false,
+    "className": "",
+    "topic": "",
+    "name": "Thông báo",
+    "x": 820,
+    "y": 460,
+    "wires": [],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_snap",
+    "type": "function",
+    "name": "Ảnh camera AI",
+    "func": "const pad = n => String(n).padStart(2, '0');\nconst d = new Date();\nconst ts = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1);\nconst b64 = Buffer.isBuffer(msg.payload) ? msg.payload.toString('base64') : '';\nif (!b64) return null;\nconst reason = msg.topic || 'snap';\nflow.set('snap', {b64: b64, reason: reason, ts: ts});\nconst toSheet = b64.length < 4000000 ? {payload: {kind: 'snapshot', reason: reason, jpg: b64}} : null;\nreturn [{payload: {b64: b64, reason: reason, ts: ts}}, toSheet];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 560,
+    "y": 540,
+    "wires": [
+      [
+        "ui_cam"
+      ],
+      [
+        "f_sheet_send"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_cam",
+    "type": "ui_template",
+    "group": "g_cam",
+    "name": "Ảnh gần nhất",
+    "order": 1,
+    "width": "6",
+    "height": "6",
+    "format": "<div class=\"cam\">\n <div ng-if=\"!msg.payload.b64\" class=\"empty\">Chưa có ảnh. Ảnh tự gửi khi nhập sai / cạy cửa / có người lạ,<br>hoặc bấm \"Chụp ảnh AI\".</div>\n <img ng-if=\"msg.payload.b64\" ng-src=\"data:image/jpeg;base64,{{msg.payload.b64}}\">\n <div ng-if=\"msg.payload.b64\" class=\"cap\"><b>{{msg.payload.reason | uppercase}}</b> · {{msg.payload.ts}}</div>\n</div>\n<style>.cam{width:100%;text-align:center}.cam img{width:100%;border-radius:8px}\n.cam .cap{margin-top:4px}.cam .empty{padding:40px 10px;opacity:.6}</style>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 800,
+    "y": 520,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_state_sheet",
+    "type": "function",
+    "name": "Trạng thái → Sheets (giới hạn)",
+    "func": "const cfg = global.get('cfg') || {};\nconst s = msg.payload || {};\nconst key = [s.lock, s.door, s.presence, s.away, s.fails, (s.lockout || 0) > 0].join('|');\nconst last = context.get('last') || {key: '', t: 0};\nconst now = Date.now();\nif (key === last.key && now - last.t < (cfg.STATE_EVERY_S || 60) * 1000) return null;\ncontext.set('last', {key: key, t: now});\nreturn {payload: {kind: 'state', state: s, esp: 'online', ai: flow.get('ai') || '?'}};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 820,
+    "y": 600,
+    "wires": [
+      [
+        "f_sheet_send"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_sheet_send",
+    "type": "function",
+    "name": "Gửi Google Sheets",
+    "func": "const cfg = global.get('cfg') || {};\nconst st = flow.get('sheet') || {sent: 0, fail: 0, last: '', err: '', queue: 0};\nif (!cfg.SHEET_URL) {\n  st.configured = false; st.err = 'Chưa dán SHEET_URL trong node ⚙ CẤU HÌNH'; flow.set('sheet', st);\n  node.status({fill: 'yellow', shape: 'ring', text: 'chưa cấu hình'});\n  return [null, {payload: st}];\n}\nconst data = Object.assign({}, msg.payload, {token: cfg.SHEET_TOKEN, device: (cfg.BASE || '').split('/').pop()});\nnode.status({fill: 'blue', shape: 'dot', text: 'gửi ' + data.kind});\nreturn [{\n  url: cfg.SHEET_URL, headers: {'Content-Type': 'application/json'},\n  followRedirects: false,          // Apps Script trả 302 sau khi đã ghi xong; không theo để khỏi gửi lại\n  requestTimeout: 20000, payload: JSON.stringify(data), _sheet: msg.payload, _retry: msg._retry || 0\n}, null];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1070,
+    "y": 600,
+    "wires": [
+      [
+        "http_sheet"
+      ],
+      [
+        "ui_sheet"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "http_sheet",
+    "type": "http request",
+    "name": "POST Apps Script",
+    "method": "POST",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 1300,
+    "y": 600,
+    "wires": [
+      [
+        "f_sheet_res"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_sheet_res",
+    "type": "function",
+    "name": "Kết quả Sheets (lỗi → hàng đợi)",
+    "func": "const pad = n => String(n).padStart(2, '0');\nconst d = new Date();\nconst st = flow.get('sheet') || {sent: 0, fail: 0, last: '', err: '', queue: 0};\nconst code = msg.statusCode;\nlet ok = false;\nif (code === 302 || code === 301) ok = true;                       // Apps Script: đã ghi xong\nelse if (code === 200) {\n  try { const j = JSON.parse(msg.payload); ok = j.ok === true; if (!ok) st.err = 'Apps Script: ' + (j.err || 'lỗi'); }\n  catch (e) { st.err = 'Phản hồi lạ – kiểm tra Web App để \"Bất kỳ ai\" truy cập'; }\n} else st.err = 'Lỗi mạng/HTTP ' + (code || '') + ' ' + String(msg.payload).slice(0, 80);\nconst q = flow.get('sheetQ') || [];\nif (ok) { st.sent++; st.err = ''; st.last = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }\nelse {\n  st.fail++;\n  if (msg._sheet && msg._sheet.kind !== 'state' && (msg._retry || 0) < 5) {\n    q.push({payload: msg._sheet, _retry: (msg._retry || 0) + 1});\n    while (q.length > 300) q.shift();\n  }\n}\nflow.set('sheetQ', q);\nst.queue = q.length; st.configured = true;\nflow.set('sheet', st);\nnode.status({fill: ok ? 'green' : 'red', shape: 'dot', text: ok ? ('OK ' + st.sent) : st.err.slice(0, 40)});\nreturn {payload: st};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1530,
+    "y": 600,
+    "wires": [
+      [
+        "ui_sheet"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "inj_retry",
+    "type": "inject",
+    "name": "gửi lại mỗi 60s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 830,
+    "y": 660,
+    "wires": [
+      [
+        "f_retry"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_retry",
+    "type": "function",
+    "name": "Lấy từ hàng đợi",
+    "func": "const q = flow.get('sheetQ') || [];\nif (!q.length) return null;\nconst batch = q.splice(0, 20);\nflow.set('sheetQ', q);\nreturn [batch];",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 1030,
+    "y": 660,
+    "wires": [
+      [
+        "f_sheet_send"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ui_sheet",
+    "type": "ui_template",
+    "group": "g_sheet",
+    "name": "Trạng thái Sheets",
+    "order": 1,
+    "width": "6",
+    "height": "5",
+    "format": "<div class=\"gs\">\n <div class=\"row\"><span>Trạng thái</span>\n  <b ng-class=\"msg.payload.configured ? (msg.payload.err ? 'r' : 'g') : 'o'\">\n   {{!msg.payload.configured ? 'Chưa cấu hình' : (msg.payload.err ? 'Có lỗi' : 'Đang đồng bộ')}}</b></div>\n <div class=\"row\"><span>Đã ghi</span><b>{{msg.payload.sent || 0}}</b></div>\n <div class=\"row\"><span>Lỗi / chờ gửi lại</span><b>{{msg.payload.fail || 0}} / {{msg.payload.queue || 0}}</b></div>\n <div class=\"row\"><span>Ghi lần cuối</span><b>{{msg.payload.last || '—'}}</b></div>\n <div class=\"err\" ng-if=\"msg.payload.err\">{{msg.payload.err}}</div>\n <a ng-if=\"msg.payload.link\" href=\"{{msg.payload.link}}\" target=\"_blank\" class=\"btn\">Mở Google Sheet</a>\n</div>\n<style>.gs{width:100%}.gs .row{display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid rgba(128,128,128,.2)}\n.gs .g{color:#2e7d32}.gs .r{color:#c62828}.gs .o{color:#ef6c00}.gs .err{margin-top:6px;color:#c62828;font-size:13px}\n.gs .btn{display:block;margin-top:8px;text-align:center;padding:8px;border-radius:6px;background:#0f9d58;color:#fff!important;text-decoration:none}</style>",
+    "storeOutMessages": true,
+    "fwdInMessages": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1760,
+    "y": 600,
+    "wires": [
+      []
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "inj_load",
+    "type": "inject",
+    "name": "nạp lịch sử khi Deploy",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "4",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 740,
+    "wires": [
+      [
+        "f_load_req"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_load_req",
+    "type": "function",
+    "name": "Yêu cầu lịch sử",
+    "func": "const cfg = global.get('cfg') || {};\nif (!cfg.SHEET_URL) return null;\nreturn {url: cfg.SHEET_URL + '?token=' + encodeURIComponent(cfg.SHEET_TOKEN) + '&limit=30'};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 740,
+    "wires": [
+      [
+        "http_load"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "http_load",
+    "type": "http request",
+    "name": "GET Apps Script",
+    "method": "GET",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 620,
+    "y": 740,
+    "wires": [
+      [
+        "f_load_res"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_load_res",
+    "type": "function",
+    "name": "Nạp lịch sử vào dashboard",
+    "func": "let d;\ntry { d = JSON.parse(msg.payload); } catch (e) { node.warn('Không nạp được lịch sử từ Google Sheets'); return null; }\nif (!d.ok || !Array.isArray(d.events)) return null;\nconst DESC = global.get('desc') || {};\nconst log = d.events.map(e => ({ts: e.ts, type: e.type, src: e.src, val: e.val, desc: DESC[e.type] || e.type}));\nflow.set('log', log);\nconst now = new Date();\nconst day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();\nconst stats = {day: day, c: d.stats || {}};\nflow.set('stats', stats);\nnode.status({fill: 'green', shape: 'dot', text: 'nạp ' + log.length + ' sự kiện'});\nreturn {payload: {log: log, stats: stats.c}};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 850,
+    "y": 740,
+    "wires": [
+      [
+        "ui_log",
+        "ui_stat"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_cmd",
+    "type": "function",
+    "name": "Tạo lệnh (kèm token)",
+    "func": "const cfg = global.get('cfg') || {};\nlet m;\nif (msg.topic === 'away') m = {cmd: 'away', on: !!msg.payload};\nelse if (msg.topic === 'setcode') {\n  const c = String(msg.payload || '').trim().toUpperCase();\n  if (!/^[A-Z0-9]{1,8}$/.test(c)) return [null, {payload: 'Mã không hợp lệ (A-Z, 0-9, tối đa 8 ký tự)'}];\n  m = {cmd: 'setcode', code: c};\n} else m = {cmd: String(msg.payload)};\nif (m.cmd !== 'status') { m.token = cfg.CMD_TOKEN; m.by = 'nodered'; }\nconst label = {unlock: 'mở khóa', lock: 'khóa', reset: 'reset khóa tạm', silence: 'tắt còi', status: 'làm mới',\n               away: 'vắng nhà ' + (m.on ? 'BẬT' : 'TẮT'), setcode: 'đổi mã'}[m.cmd] || m.cmd;\nreturn [{topic: cfg.BASE + '/cmd', payload: JSON.stringify(m)}, m.cmd === 'status' ? null : {payload: 'Đã gửi lệnh ' + label}];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 900,
+    "wires": [
+      [
+        "mqtt_out"
+      ],
+      [
+        "ui_toast"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_unlock",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 1,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Mở khóa",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#2e7d32",
+    "className": "",
+    "icon": "lock_open",
+    "payload": "unlock",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "x": 160,
+    "y": 840,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_lock",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 2,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Khóa",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#c62828",
+    "className": "",
+    "icon": "lock",
+    "payload": "lock",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "x": 160,
+    "y": 880,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_reset",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 3,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Reset khóa tạm",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#ef6c00",
+    "className": "",
+    "icon": "restore",
+    "payload": "reset",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "x": 160,
+    "y": 920,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_silence",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 4,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Tắt còi",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#616161",
+    "className": "",
+    "icon": "volume_off",
+    "payload": "silence",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "x": 160,
+    "y": 960,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "sw_away",
+    "type": "ui_switch",
+    "name": "",
+    "label": "Chế độ vắng nhà",
+    "tooltip": "",
+    "group": "g_ctl",
+    "order": 5,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "decouple": "false",
+    "topic": "away",
+    "topicType": "str",
+    "style": "",
+    "onvalue": "true",
+    "onvalueType": "bool",
+    "onicon": "",
+    "oncolor": "",
+    "offvalue": "false",
+    "offvalueType": "bool",
+    "officon": "",
+    "offcolor": "",
+    "animate": false,
+    "className": "",
+    "x": 170,
+    "y": 1000,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ti_code",
+    "type": "ui_text_input",
+    "name": "",
+    "label": "Đổi mã mới (A-Z, 0-9) rồi Enter",
+    "tooltip": "",
+    "group": "g_ctl",
+    "order": 6,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "mode": "password",
+    "delay": "0",
+    "topic": "setcode",
+    "sendOnBlur": false,
+    "className": "",
+    "topicType": "str",
+    "x": 190,
+    "y": 1040,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_status",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 7,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Làm mới",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#005baa",
+    "className": "",
+    "icon": "refresh",
+    "payload": "status",
+    "payloadType": "str",
+    "topic": "cmd",
+    "topicType": "str",
+    "x": 180,
+    "y": 1080,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "b_snap",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_ctl",
+    "order": 8,
+    "width": 3,
+    "height": 1,
+    "passthru": false,
+    "label": "Chụp ảnh AI",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#005baa",
+    "className": "",
+    "icon": "photo_camera",
+    "payload": "snap:nodered",
+    "payloadType": "str",
+    "topic": "ai",
+    "topicType": "str",
+    "x": 180,
+    "y": 1120,
+    "wires": [
+      [
+        "f_aicmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_aicmd",
+    "type": "function",
+    "name": "Lệnh cho AI",
+    "func": "const cfg = global.get('cfg') || {};\nreturn [{topic: cfg.BASE + '/ai/cmd', payload: msg.payload}, {payload: 'Đã yêu cầu AI chụp ảnh'}];",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1120,
+    "wires": [
+      [
+        "mqtt_out"
+      ],
+      [
+        "ui_toast"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "inj_status",
+    "type": "inject",
+    "name": "xin trạng thái khi Deploy",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "3",
+    "topic": "cmd",
+    "payload": "status",
+    "payloadType": "str",
+    "x": 180,
+    "y": 1180,
+    "wires": [
+      [
+        "f_cmd"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "mqtt_out",
+    "type": "mqtt out",
+    "name": "MQTT ra",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "brk",
+    "x": 640,
+    "y": 960,
+    "wires": [],
+    "z": "f_morse"
+  },
+  {
+    "id": "f_sym",
+    "type": "function",
+    "name": "Gửi ký hiệu Morse",
+    "func": "const cfg = global.get('cfg') || {};\nconst s = String(msg.payload || '');\nif (!s) return null;\nreturn {topic: cfg.BASE + '/sym', payload: s};",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 400,
+    "y": 1300,
+    "wires": [
+      [
+        "mqtt_out"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_0",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 1,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": ". DOT",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#1565c0",
+    "className": "",
+    "icon": "",
+    "payload": ".",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1240,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_1",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 2,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "− DASH",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#1565c0",
+    "className": "",
+    "icon": "",
+    "payload": "-",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1280,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_2",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 3,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "HẾT CHỮ /",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#546e7a",
+    "className": "",
+    "icon": "",
+    "payload": "/",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1320,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_3",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 4,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "GỬI #",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#546e7a",
+    "className": "",
+    "icon": "",
+    "payload": "#",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1360,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_4",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 5,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "XÓA 1 <",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#546e7a",
+    "className": "",
+    "icon": "",
+    "payload": "<",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1400,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "m_5",
+    "type": "ui_button",
+    "name": "",
+    "group": "g_mo",
+    "order": 6,
+    "width": 2,
+    "height": 1,
+    "passthru": false,
+    "label": "XÓA HẾT",
+    "tooltip": "",
+    "color": "#ffffff",
+    "bgcolor": "#546e7a",
+    "className": "",
+    "icon": "",
+    "payload": "C",
+    "payloadType": "str",
+    "topic": "",
+    "topicType": "str",
+    "x": 160,
+    "y": 1440,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  },
+  {
+    "id": "ti_morse",
+    "type": "ui_text_input",
+    "name": "",
+    "label": "Chuỗi Morse (vd: ... --- ...#) rồi Enter",
+    "tooltip": "",
+    "group": "g_mo",
+    "order": 7,
+    "width": 6,
+    "height": 1,
+    "passthru": false,
+    "mode": "text",
+    "delay": "0",
+    "topic": "",
+    "sendOnBlur": false,
+    "className": "",
+    "topicType": "str",
+    "x": 190,
+    "y": 1480,
+    "wires": [
+      [
+        "f_sym"
+      ]
+    ],
+    "z": "f_morse"
+  }
+]

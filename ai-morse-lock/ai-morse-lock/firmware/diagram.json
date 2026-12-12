@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "author": "Nhom N01 - HUIT (De tai 09 AI Morse Smart Lock)",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled1",
+      "top": -140,
+      "left": 140,
+      "attrs": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo1",
+      "top": 20,
+      "left": 260,
+      "attrs": {
+        "hornColor": "#005baa"
+      }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 150,
+      "left": 260,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -150,
+      "left": -120,
+      "attrs": {
+        "volume": "0.2"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledG",
+      "top": -60,
+      "left": -150,
+      "attrs": {
+        "color": "green",
+        "label": "UNLOCK"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledR",
+      "top": -60,
+      "left": -200,
+      "attrs": {
+        "color": "red",
+        "label": "LOCK"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 20,
+      "left": -160,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 20,
+      "left": -210,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-pir-motion-sensor",
+      "id": "pir1",
+      "top": -170,
+      "left": 10,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnKey",
+      "top": 260,
+      "left": -200,
+      "attrs": {
+        "color": "blue",
+        "label": "MORSE KEY"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnExit",
+      "top": 260,
+      "left": -80,
+      "attrs": {
+        "color": "green",
+        "label": "EXIT"
+      }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "door",
+      "top": 280,
+      "left": 60,
+      "attrs": {
+        "label": "DOOR"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "oled1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "oled1:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "oled1:SCL",
+      "esp:22",
+      "green",
+      []
+    ],
+    [
+      "oled1:SDA",
+      "esp:21",
+      "blue",
+      []
+    ],
+    [
+      "servo1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "servo1:V+",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "servo1:PWM",
+      "esp:18",
+      "orange",
+      []
+    ],
+    [
+      "relay1:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "relay1:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "relay1:IN",
+      "esp:19",
+      "violet",
+      []
+    ],
+    [
+      "bz1:1",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "bz1:2",
+      "esp:25",
+      "gold",
+      []
+    ],
+    [
+      "ledG:A",
+      "r1:1",
+      "green",
+      []
+    ],
+    [
+      "r1:2",
+      "esp:26",
+      "green",
+      []
+    ],
+    [
+      "ledG:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "ledR:A",
+      "r2:1",
+      "red",
+      []
+    ],
+    [
+      "r2:2",
+      "esp:27",
+      "red",
+      []
+    ],
+    [
+      "ledR:C",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pir1:VCC",
+      "esp:5V",
+      "red",
+      []
+    ],
+    [
+      "pir1:GND",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "pir1:OUT",
+      "esp:34",
+      "purple",
+      []
+    ],
+    [
+      "btnKey:1.l",
+      "esp:32",
+      "blue",
+      []
+    ],
+    [
+      "btnKey:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "btnExit:1.l",
+      "esp:33",
+      "green",
+      []
+    ],
+    [
+      "btnExit:2.l",
+      "esp:GND.1",
+      "black",
+      []
+    ],
+    [
+      "door:2",
+      "esp:14",
+      "gray",
+      []
+    ],
+    [
+      "door:1",
+      "esp:GND.1",
+      "black",
+      []
+    ]
+  ],
+  "dependencies": {}
+}
